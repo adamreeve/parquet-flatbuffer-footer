@@ -171,7 +171,9 @@ table KV {
   val: string;
 }
 
-table ColumnMetadata {
+
+// Metadata for column chunks that uses 4 byte offsets and sizes
+table SmallColumnMetadata {
   codec: CompressionCodec;
   num_values: int = null;  // only present if not equal to rg.num_rows
   total_uncompressed_size: int;
@@ -184,6 +186,27 @@ table ColumnMetadata {
   is_fully_dict_encoded: bool;
   bloom_filter_offset: int = null;
   bloom_filter_length: int = null;
+}
+
+// Metadata for column chunks that uses 8 byte offsets and sizes
+table LargeColumnMetadata {
+  codec: CompressionCodec;
+  num_values: long = null;  // only present if not equal to rg.num_rows
+  total_uncompressed_size: long;
+  total_compressed_size: long;
+  key_value_metadata: [KV];
+  data_page_offset: long;
+  index_page_offset: long = null;
+  dictionary_page_offset: long = null;
+  statistics: Statistics;
+  is_fully_dict_encoded: bool;
+  bloom_filter_offset: long = null;
+  bloom_filter_length: long = null;
+}
+
+union ColumnMetadata {
+  Small: SmallColumnMetadata,
+  Large: LargeColumnMetadata,
 }
 
 table ColumnChunk {
@@ -201,11 +224,11 @@ table SortingColumn {
 
 table RowGroup {
   columns: [ColumnChunk];
-  total_byte_size: int;
-  num_rows: int;
+  total_byte_size: long;
+  num_rows: long;
   sorting_columns: [SortingColumn];
   file_offset: long;
-  total_compressed_size: int;
+  total_compressed_size: long;
   ordinal: short = null;
 }
 
